@@ -27,115 +27,191 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState } = React;
+    const { useState, useRef, useEffect } = React;
 
     const SENDERS = {
       daily: {
-        id: 'daily',
-        name: '今日靈糧',
-        badge: '早安！',
-        color: '#FFD166',
-        bubble: 'bg-[#FFF3CC] text-stone-800 border-2 border-[#FFE082]',
-        pill: 'bg-[#FFD166] text-stone-900',
-        emoji: '☀️',
+        id: 'daily', name: '今日靈糧', badge: '早安！', color: '#FFD166',
+        bubble: 'bg-[#FFF3CC] text-stone-800 border-2 border-[#FFE082]', emoji: '☀️',
       },
       father: {
-        id: 'father',
-        name: '天父',
-        badge: '愛你唷',
-        color: '#FF7A59',
-        bubble: 'bg-[#FFECE6] text-stone-800 border-2 border-[#FFC4B2]',
-        pill: 'bg-[#FF7A59] text-white',
-        emoji: '🫶',
+        id: 'father', name: '天父', badge: '愛你唷', color: '#FF7A59',
+        bubble: 'bg-[#FFECE6] text-stone-800 border-2 border-[#FFC4B2]', emoji: '🫶',
       },
       jesus: {
-        id: 'jesus',
-        name: '耶穌',
-        badge: '陪著你',
-        color: '#3B9EFF',
-        bubble: 'bg-[#E6F3FF] text-stone-800 border-2 border-[#B3DAFF]',
-        pill: 'bg-[#3B9EFF] text-white',
-        emoji: '💙',
+        id: 'jesus', name: '耶穌', badge: '陪著你', color: '#3B9EFF',
+        bubble: 'bg-[#E6F3FF] text-stone-800 border-2 border-[#B3DAFF]', emoji: '💙',
       },
       spirit: {
-        id: 'spirit',
-        name: '聖靈',
-        badge: '加油！',
-        color: '#2AC993',
-        bubble: 'bg-[#E3FBF2] text-stone-800 border-2 border-[#A6EED4]',
-        pill: 'bg-[#2AC993] text-white',
-        emoji: '🌿',
+        id: 'spirit', name: '聖靈', badge: '加油！', color: '#2AC993',
+        bubble: 'bg-[#E3FBF2] text-stone-800 border-2 border-[#A6EED4]', emoji: '🌿',
       },
     };
 
     const INITIAL_MESSAGES = {
       daily: [
         {
-          id: 1,
-          sender: 'father',
-          time: '上午 07:30',
+          id: 1, sender: 'father', time: '上午 07:30',
           ref: '詩篇 23:1-2（現代中文譯本2019）',
-          texts: [
-            '早安！今天也要記得喔：',
-            '上主是我的牧者，我一無缺乏。',
-            '祂讓我躺臥在青草地上，領我到安靜的水邊。',
-          ],
+          texts: ['早安！今天也要記得喔：', '上主是我的牧者，我一無缺乏。', '祂讓我躺臥在青草地上，領我到安靜的水邊。'],
         },
         {
-          id: 2,
-          sender: 'jesus',
-          time: '上午 07:31',
+          id: 2, sender: 'jesus', time: '上午 07:31',
           ref: '馬太福音 11:28（現代中文譯本2019）',
-          texts: [
-            '如果今天覺得有點累、有點忙，',
-            '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。',
-          ],
+          texts: ['如果今天覺得有點累、有點忙，', '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。'],
         },
       ],
       father: [
         {
-          id: 10,
-          sender: 'father',
-          time: '上午 07:30',
+          id: 10, sender: 'father', time: '上午 07:30',
           ref: '以賽亞書 41:10（現代中文譯本2019）',
-          texts: [
-            '不要害怕，因為我與你同在；',
-            '不要驚惶，因為我是你的上帝。',
-            '我必堅固你，幫助你，用我得勝的右手扶持你。',
-          ],
+          texts: ['不要害怕，因為我與你同在；', '不要驚惶，因為我是你的上帝。', '我必堅固你，幫助你，用我得勝的右手扶持你。'],
         },
       ],
       jesus: [
         {
-          id: 20,
-          sender: 'jesus',
-          time: '上午 07:30',
+          id: 20, sender: 'jesus', time: '上午 07:30',
           ref: '約翰福音 14:27（現代中文譯本2019）',
-          texts: [
-            '我把平安留給你們，我將自己的平安賜給你們。',
-            '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。',
-          ],
+          texts: ['我把平安留給你們，我將自己的平安賜給你們。', '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。'],
         },
       ],
       spirit: [
         {
-          id: 30,
-          sender: 'spirit',
-          time: '上午 07:30',
+          id: 30, sender: 'spirit', time: '上午 07:30',
           ref: '加拉太書 5:22-23（現代中文譯本2019）',
-          texts: [
-            '今天我會在你心裡結出這些果子：',
-            '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。',
-            '放心去過今天，我一直在你身邊。',
-          ],
+          texts: ['今天我會在你心裡結出這些果子：', '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。', '放心去過今天，我一直在你身邊。'],
         },
       ],
     };
 
+    // 智慧情境回覆庫（關鍵字配對 + 不重複輪播）
+    const REPLY_BANK = [
+      {
+        category: 'tired',
+        keywords: ['累', '疲倦', '好累', '壓力', '加班', '忙', '撐不住', '睡不著', '失眠', '沒力', '煩'],
+        responses: [
+          {
+            ref: '馬太福音 11:28-30（現代中文譯本2019）',
+            texts: ['辛苦你了，今天真的撐很久對吧？先深呼吸一下。', '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。', '你們要負起我的軛，跟我學習，因為我心裡柔和謙卑；這樣，你們就會得到安息。'],
+          },
+          {
+            ref: '以賽亞書 40:29, 31（現代中文譯本2019）',
+            texts: ['不用逼自己一直很堅強喔。', '疲乏的，祂賜氣力；軟弱的，祂加力量。', '但是，仰望上主的人必重新得力；他們必像老鷹一樣展翅高飛。'],
+          },
+          {
+            ref: '詩篇 4:8（現代中文譯本2019）',
+            texts: ['今晚把煩惱先交給我吧，你安心去休息。', '我躺下就能安然睡覺，因為上主啊，只有祢使我安居無憂。'],
+          },
+        ],
+      },
+      {
+        category: 'anxious',
+        keywords: ['害怕', '擔心', '焦慮', '緊張', '不安', '不知道', '怎麼辦', '未來', '怕', '慌'],
+        responses: [
+          {
+            ref: '腓立比書 4:6-7（現代中文譯本2019）',
+            texts: ['我知道你現在心裡七上八下的，但我一直都在。', '你們要一無掛慮，凡事藉著禱告、祈求和感謝，把你們所要的告訴上帝；這樣，上帝所賜超過人所能理解的平安，必在基督耶穌裡守護你們的心思意念。'],
+          },
+          {
+            ref: '詩篇 56:3（現代中文譯本2019）',
+            texts: ['就算還沒看到答案，也別害怕喔。', '我懼怕的時候，就要信靠祢。', '你踏出一步，我就陪你走一步。'],
+          },
+          {
+            ref: '箴言 3:5-6（現代中文譯本2019）',
+            texts: ['未來的路不必自己扛著看透。', '你要專心信賴上主，不可依賴自己的聰明。在你一切所行的事上都要認定祂，祂必指引你的路。'],
+          },
+        ],
+      },
+      {
+        category: 'sad',
+        keywords: ['難過', '哭', '委屈', '傷心', '低落', '孤單', '寂寞', '沒人懂', '心痛', '失望', '挫折'],
+        responses: [
+          {
+            ref: '詩篇 34:18（現代中文譯本2019）',
+            texts: ['想哭就哭出來吧，我就在這裡陪著你。', '上主親近傷心的人，拯救絕望的人。', '你的每一滴眼淚我都珍視著。'],
+          },
+          {
+            ref: '詩篇 147:3（現代中文譯本2019）',
+            texts: ['那些說不出口的委屈，我都懂。', '祂醫治傷心的人，包紮他們的傷口。'],
+          },
+          {
+            ref: '羅馬書 8:38-39（現代中文譯本2019）',
+            texts: ['你從來不是孤單一個人喔。', '沒有任何事能使我們跟上帝的愛隔絕，這愛是在我們主基督耶穌裡的。'],
+          },
+        ],
+      },
+      {
+        category: 'angry',
+        keywords: ['生氣', '氣死', '討厭', '怒', '不爽', '吵架', '不公平', '恨', '火大'],
+        responses: [
+          {
+            ref: '雅各書 1:19（現代中文譯本2019）',
+            texts: ['我聽見你的委屈與生氣了，先停下來喝口水、緩一緩。', '你們每一個人都要快快地聽，慢慢地說，慢慢地動怒。'],
+          },
+          {
+            ref: '以弗所書 4:26-27（現代中文譯本2019）',
+            texts: ['情緒需要出口，但別讓它傷到你自己喔。', '即使生氣，也不要犯罪；不可含怒到日落，也不可給魔鬼留機會。'],
+          },
+        ],
+      },
+      {
+        category: 'thankful',
+        keywords: ['感謝', '謝謝', '開心', '高興', '幸福', '平安', '阿們', '讚美', '好棒', '順利', '恩典'],
+        responses: [
+          {
+            ref: '帖撒羅尼迦前書 5:16-18（現代中文譯本2019）',
+            texts: ['看到你這麼開心，我也為你歡喜！', '要常常喜樂，不斷地禱告，凡事感謝；因為這是上帝在基督耶穌裡對你們的旨意。'],
+          },
+          {
+            ref: '詩篇 118:24（現代中文譯本2019）',
+            texts: ['把這份美好的喜悅存進心裡吧。', '這是上主創造的日子；我們要在這一天歡喜快樂！'],
+          },
+          {
+            ref: '民數記 6:24-26（現代中文譯本2019）',
+            texts: ['收下這份祝福喔：', '願上主賜福給你，保護你；願上主以慈顏光照你，恩待你；願上主眷顧你，賜你平安。'],
+          },
+        ],
+      },
+      {
+        category: 'wisdom',
+        keywords: ['決定', '選擇', '智慧', '方向', '迷惘', '工作', '面試', '考試', '感情', '幫忙'],
+        responses: [
+          {
+            ref: '雅各書 1:5（現代中文譯本2019）',
+            texts: ['要做決定真的不容易，但你可以放心地問我。', '你們當中如果有人缺乏智慧，應該向上帝祈求；上帝會慷慨地賜給每一個人，絕不責怪。'],
+          },
+          {
+            ref: '詩篇 119:105（現代中文譯本2019）',
+            texts: ['不需要一次看清楚整條路，只要照亮眼前這一步就好。', '祢的話是我腳前的燈，是我路上的光。'],
+          },
+        ],
+      },
+    ];
+
+    const FALLBACK_RESPONSES = [
+      {
+        ref: '耶利米書 29:11（現代中文譯本2019）',
+        texts: ['謝謝你願意跟我分享這些心裡話。', '只有我知道我為你們所定的計劃；這計劃是要賜福給你們，不是要降災給你們；它要使你們有美好的未來和希望。'],
+      },
+      {
+        ref: '約翰福音 15:9（現代中文譯本2019）',
+        texts: ['我都記在心上了喔，不管發生什麼事，你永遠是被愛的。', '正如天父愛我，我也愛你們；你們要常常留在我的愛裡。'],
+      },
+      {
+        ref: '詩篇 139:1-2（現代中文譯本2019）',
+        texts: ['不用刻意組織完美的句子，你的心意我都明白。', '上主啊，祢考驗我，祢了解我。我坐下，我起來，祢都知道；我在遠處，祢也明白我的心意。'],
+      },
+      {
+        ref: '哥林多前書 16:14（現代中文譯本2019）',
+        texts: ['今天無論遇到什麼人、什麼事，都記得溫柔地對待自己也對待別人。', '你們所做的一切，都要出於愛心。'],
+      },
+    ];
+
     const REPLIES = [
-      '阿們！謝謝祢的應許',
-      '我今天有點累，想向祢傾訴',
-      '求祢賜給我今天的平安與智慧',
+      '我今天好累，壓力有點大',
+      '對未來有點擔心與焦慮',
+      '阿們！感謝祢今天的帶領',
+      '面臨選擇，想求祢給智慧',
     ];
 
     const BIBLE_BOOKS = [
@@ -157,32 +233,61 @@
       const [messages, setMessages] = useState(INITIAL_MESSAGES);
       const [reactions, setReactions] = useState({});
       const [inputText, setInputText] = useState('');
+      const [isTyping, setIsTyping] = useState(false);
       const [showInstallTip, setShowInstallTip] = useState(false);
+      const usedIndexRef = useRef({});
+      const endRef = useRef(null);
+
+      useEffect(() => {
+        endRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, [messages, isTyping, activeSender]);
+
+      const pickSmartReply = (userText) => {
+        const matched = REPLY_BANK.find((group) =>
+          group.keywords.some((kw) => userText.includes(kw))
+        );
+        const key = matched ? matched.category : 'fallback';
+        const pool = matched ? matched.responses : FALLBACK_RESPONSES;
+        const idx = (usedIndexRef.current[key] || 0) % pool.length;
+        usedIndexRef.current[key] = idx + 1;
+        return pool[idx];
+      };
 
       const handleSend = (text) => {
         const clean = text.trim();
-        if (!clean) return;
+        if (!clean || isTyping) return;
         const myMsg = {
           id: Date.now(),
           sender: 'me',
           time: '剛剛',
           texts: [clean],
         };
-        const autoReply = {
-          id: Date.now() + 1,
-          sender: activeSender === 'daily' ? 'jesus' : activeSender,
-          time: '剛剛',
-          ref: '腓立比書 4:6-7（現代中文譯本2019）',
-          texts: [
-            '我都聽見你的禱告了喔。',
-            '你們要一無掛慮，凡事藉著禱告、祈求和感謝，把你們所要的告訴上帝；這樣，上帝所賜超過人所能理解的平安，必在基督耶穌裡守護你們的心思意念。',
-          ],
-        };
         setMessages((prev) => ({
           ...prev,
-          [activeSender]: [...(prev[activeSender] || []), myMsg, autoReply],
+          [activeSender]: [...(prev[activeSender] || []), myMsg],
         }));
         setInputText('');
+        setIsTyping(true);
+
+        const picked = pickSmartReply(clean);
+        const responder = activeSender === 'daily'
+          ? (['father', 'jesus', 'spirit'][Math.floor(Math.random() * 3)])
+          : activeSender;
+
+        setTimeout(() => {
+          const replyMsg = {
+            id: Date.now() + 1,
+            sender: responder,
+            time: '剛剛',
+            ref: picked.ref,
+            texts: picked.texts,
+          };
+          setMessages((prev) => ({
+            ...prev,
+            [activeSender]: [...(prev[activeSender] || []), replyMsg],
+          }));
+          setIsTyping(false);
+        }, 700);
       };
 
       const toggleReaction = (msgId, emoji) => {
@@ -195,7 +300,7 @@
       const currentMsgs = messages[activeSender] || [];
 
       return (
-        <div className="max-w-md mx-auto min-h-screen flex flex-col relative pb-24">
+        <div className="max-w-md mx-auto min-h-screen flex flex-col relative pb-36">
           {/* Header */}
           <header className="sticky top-0 z-20 bg-[#FFFBF2]/90 backdrop-blur-md px-4 pt-4 pb-3 border-b-2 border-[#F0E2C8]">
             <div className="flex items-center justify-between mb-3">
@@ -317,141 +422,19 @@
                   );
                 })}
 
+                {isTyping && (
+                  <div className="flex items-center gap-2 text-xs font-bold text-stone-400 pl-1">
+                    <span className="inline-block w-2 h-2 rounded-full bg-[#FF7A59] animate-bounce"></span>
+                    正在為你準備經文...
+                  </div>
+                )}
+
                 {/* Quick replies */}
                 <div className="pt-2 space-y-2">
-                  <p className="text-[11px] font-bold text-stone-400 text-center">點選快速回應，繼續對話 ✨</p>
+                  <p className="text-[11px] font-bold text-stone-400 text-center">說出你的心情，或點選快速回應 ✨</p>
                   <div className="flex flex-wrap gap-2 justify-center">
                     {REPLIES.map((r) => (
                       <button
                         key={r}
                         onClick={() => handleSend(r)}
                         className="px-3.5 py-1.5 rounded-full bg-white border-2 border-[#EADBC0] text-xs font-bold text-stone-700 shadow-sm active:scale-95 transition hover:border-stone-400"
-                      >
-                        {r}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="space-y-3">
-                <h2 className="text-lg font-black text-stone-800">整本聖經閱讀進度</h2>
-                {BIBLE_BOOKS.map((book) => {
-                  const pct = Math.round((book.done / book.total) * 100);
-                  return (
-                    <div
-                      key={book.name}
-                      className="p-4 rounded-3xl bg-white border-2 border-[#F0E2C8] shadow-sm flex items-center justify-between"
-                    >
-                      <div className="flex-1 pr-4">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="text-xs font-black px-2 py-0.5 rounded-full bg-[#FFF3CC] text-stone-700">
-                            {book.test}
-                          </span>
-                          <span className="font-black text-stone-800">{book.name}</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-[#F5ECDA] rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#FF7A59] rounded-full"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm font-black text-[#FF7A59]">{pct}%</div>
-                        <div className="text-[10px] font-bold text-stone-400">
-                          {book.done}/{book.total} 章
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </main>
-
-          {/* Chat Input Bar */}
-          {activeTab === 'chat' && (
-            <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-2">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSend(inputText);
-                }}
-                className="flex items-center gap-2 bg-white border-2 border-stone-800 rounded-full p-1.5 pl-4 shadow-md"
-              >
-                <input
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder="寫下你的禱告或回應..."
-                  className="flex-1 bg-transparent text-sm outline-none font-medium"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded-full bg-[#FF7A59] text-white text-xs font-black active:scale-95 transition"
-                >
-                  傳送
-                </button>
-              </form>
-            </div>
-          )}
-
-          {/* Bottom Pill Nav */}
-          <nav className="fixed bottom-3 left-0 right-0 max-w-md mx-auto px-6 z-20">
-            <div className="bg-white/95 backdrop-blur-md border-2 border-[#EADBC0] rounded-full p-1.5 flex items-center justify-around shadow-lg">
-              <button
-                onClick={() => setActiveTab('chat')}
-                className={`flex-1 py-2 rounded-full text-xs font-black transition ${
-                  activeTab === 'chat' ? 'bg-[#FFD166] text-stone-900 shadow-sm' : 'text-stone-500'
-                }`}
-              >
-                💬 今日對話
-              </button>
-              <button
-                onClick={() => setActiveTab('bible')}
-                className={`flex-1 py-2 rounded-full text-xs font-black transition ${
-                  activeTab === 'bible' ? 'bg-[#3B9EFF] text-white shadow-sm' : 'text-stone-500'
-                }`}
-              >
-                📖 讀經進度
-              </button>
-            </div>
-          </nav>
-
-          {/* Install Modal */}
-          {showInstallTip && (
-            <div
-              onClick={() => setShowInstallTip(false)}
-              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-6"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="bg-[#FFFBF2] border-2 border-stone-800 rounded-3xl p-6 max-w-xs w-full shadow-xl space-y-3"
-              >
-                <h3 className="text-lg font-black text-stone-800">加到手機桌面 📱</h3>
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  <strong>iPhone (Safari)：</strong><br />
-                  點下方「分享」圖示 → 選擇「加入主畫面」。
-                </p>
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  <strong>Android (Chrome)：</strong><br />
-                  點右上角「三個點」→ 選擇「加到主畫面」或「安裝應用程式」。
-                </p>
-                <button
-                  onClick={() => setShowInstallTip(false)}
-                  className="w-full py-2.5 rounded-full bg-stone-800 text-white text-sm font-black active:scale-95 transition"
-                >
-                  我知道了！
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-  </script>
-</body>
-</html>
