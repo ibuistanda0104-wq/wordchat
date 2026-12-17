@@ -54,9 +54,7 @@
       spirit: [{ id: 30, sender: 'spirit', time: '上午 07:30', ref: '加拉太書 5:22-23（現代中文譯本2019）', texts: ['今天我會在你心裡結出這些果子：', '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。', '放心去過今天，我一直在你身邊。'] }],
     };
 
-    // 完整 66 卷聖經清單（舊約 39 + 新約 27）
     const BIBLE_66 = [
-      // 舊約
       { name: '創世記', test: '舊約', total: 50 }, { name: '出埃及記', test: '舊約', total: 40 },
       { name: '利未記', test: '舊約', total: 27 }, { name: '民數記', test: '舊約', total: 36 },
       { name: '申命記', test: '舊約', total: 34 }, { name: '約書亞記', test: '舊約', total: 24 },
@@ -77,7 +75,6 @@
       { name: '哈巴谷書', test: '舊約', total: 3 }, { name: '西番雅書', test: '舊約', total: 3 },
       { name: '哈該書', test: '舊約', total: 2 }, { name: '撒迦利亞書', test: '舊約', total: 14 },
       { name: '瑪拉基書', test: '舊約', total: 4 },
-      // 新約
       { name: '馬太福音', test: '新約', total: 28 }, { name: '馬可福音', test: '新約', total: 16 },
       { name: '路加福音', test: '新約', total: 24 }, { name: '約翰福音', test: '新約', total: 21 },
       { name: '使徒行傳', test: '新約', total: 28 }, { name: '羅馬書', test: '新約', total: 16 },
@@ -120,6 +117,14 @@
 
     const EMOJIS = ['❤️', '🙏', '✨', '😭', '🔥'];
 
+    function getNowTime() {
+      return new Date().toLocaleTimeString('zh-TW', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+    }
+
     function readJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -137,7 +142,6 @@
       const [inputText, setInputText] = useState('');
       const [isTyping, setIsTyping] = useState(false);
 
-      // 讀經頁篩選與亮光筆記輸入
       const [testFilter, setTestFilter] = useState('全部');
       const [search, setSearch] = useState('');
       const [noteBook, setNoteBook] = useState('創世記');
@@ -165,13 +169,19 @@
       const handleSend = (text) => {
         const clean = text.trim();
         if (!clean || isTyping) return;
-        setMessages((p) => ({ ...p, [activeSender]: [...(p[activeSender] || []), { id: Date.now(), sender: 'me', time: '剛剛', texts: [clean] }] }));
+        setMessages((p) => ({
+          ...p,
+          [activeSender]: [...(p[activeSender] || []), { id: Date.now(), sender: 'me', time: getNowTime(), texts: [clean] }],
+        }));
         setInputText('');
         setIsTyping(true);
         const picked = pickReply(clean);
         const responder = activeSender === 'daily' ? 'jesus' : activeSender;
         setTimeout(() => {
-          setMessages((p) => ({ ...p, [activeSender]: [...(p[activeSender] || []), { id: Date.now() + 1, sender: responder, time: '剛剛', ref: picked.ref, texts: picked.texts }] }));
+          setMessages((p) => ({
+            ...p,
+            [activeSender]: [...(p[activeSender] || []), { id: Date.now() + 1, sender: responder, time: getNowTime(), ref: picked.ref, texts: picked.texts }],
+          }));
           setIsTyping(false);
         }, 650);
       };
