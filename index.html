@@ -33,26 +33,40 @@
   <script type="text/babel">
     const { useState, useRef, useEffect } = React;
 
-    const MSG_KEY = 'wordchat_messages_v2';
+    const MSG_KEY = 'wordchat_messages_v3';
     const PROG_KEY = 'wordchat_progress_v1';
     const NOTE_KEY = 'wordchat_notes_v1';
 
+    function getNowTime() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const period = hours < 12 ? '上午' : '下午';
+      const displayHour = String(hours % 12 || 12).padStart(2, '0');
+      return `${period} ${displayHour}:${minutes}`;
+    }
+
     const SENDERS = {
-      daily: { id: 'daily', name: '今日靈糧', badge: '早安！', color: '#FFD166', bubble: 'bg-[#FFF3CC] text-stone-800 border-2 border-[#FFE082]', emoji: '☀️' },
+      daily: { id: 'daily', name: '今日靈糧', badge: '平安！', color: '#FFD166', bubble: 'bg-[#FFF3CC] text-stone-800 border-2 border-[#FFE082]', emoji: '☀️' },
       father: { id: 'father', name: '天父', badge: '愛你唷', color: '#FF7A59', bubble: 'bg-[#FFECE6] text-stone-800 border-2 border-[#FFC4B2]', emoji: '🫶' },
       jesus: { id: 'jesus', name: '耶穌', badge: '陪著你', color: '#3B9EFF', bubble: 'bg-[#E6F3FF] text-stone-800 border-2 border-[#B3DAFF]', emoji: '💙' },
       spirit: { id: 'spirit', name: '聖靈', badge: '加油！', color: '#2AC993', bubble: 'bg-[#E3FBF2] text-stone-800 border-2 border-[#A6EED4]', emoji: '🌿' },
     };
 
-    const INITIAL_MESSAGES = {
-      daily: [
-        { id: 1, sender: 'father', time: '上午 07:30', ref: '詩篇 23:1-2（現代中文譯本2019）', texts: ['早安！今天也要記得喔：', '上主是我的牧者，我一無缺乏。', '祂讓我躺臥在青草地上，領我到安靜的水邊。'] },
-        { id: 2, sender: 'jesus', time: '上午 07:31', ref: '馬太福音 11:28（現代中文譯本2019）', texts: ['如果今天覺得有點累、有點忙，', '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。'] },
-      ],
-      father: [{ id: 10, sender: 'father', time: '上午 07:30', ref: '以賽亞書 41:10（現代中文譯本2019）', texts: ['不要害怕，因為我與你同在；', '不要驚惶，因為我是你的上帝。', '我必堅固你，幫助你，用我得勝的右手扶持你。'] }],
-      jesus: [{ id: 20, sender: 'jesus', time: '上午 07:30', ref: '約翰福音 14:27（現代中文譯本2019）', texts: ['我把平安留給你們，我將自己的平安賜給你們。', '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。'] }],
-      spirit: [{ id: 30, sender: 'spirit', time: '上午 07:30', ref: '加拉太書 5:22-23（現代中文譯本2019）', texts: ['今天我會在你心裡結出這些果子：', '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。', '放心去過今天，我一直在你身邊。'] }],
-    };
+    function createInitialMessages() {
+      const nowStr = getNowTime();
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? '早安！' : hour < 18 ? '午安！' : '晚安！';
+      return {
+        daily: [
+          { id: 1, sender: 'father', time: nowStr, ref: '詩篇 23:1-2（現代中文譯本2019）', texts: [`${greeting}今天也要記得喔：`, '上主是我的牧者，我一無缺乏。', '祂讓我躺臥在青草地上，領我到安靜的水邊。'] },
+          { id: 2, sender: 'jesus', time: nowStr, ref: '馬太福音 11:28（現代中文譯本2019）', texts: ['如果今天覺得有點累、有點忙，', '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。'] },
+        ],
+        father: [{ id: 10, sender: 'father', time: nowStr, ref: '以賽亞書 41:10（現代中文譯本2019）', texts: ['不要害怕，因為我與你同在；', '不要驚惶，因為我是你的上帝。', '我必堅固你，幫助你，用我得勝的右手扶持你。'] }],
+        jesus: [{ id: 20, sender: 'jesus', time: nowStr, ref: '約翰福音 14:27（現代中文譯本2019）', texts: ['我把平安留給你們，我將自己的平安賜給你們。', '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。'] }],
+        spirit: [{ id: 30, sender: 'spirit', time: nowStr, ref: '加拉太書 5:22-23（現代中文譯本2019）', texts: ['今天我會在你心裡結出這些果子：', '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。', '放心去過今天，我一直在你身邊。'] }],
+      };
+    }
 
     const BIBLE_66 = [
       { name: '創世記', test: '舊約', total: 50 }, { name: '出埃及記', test: '舊約', total: 40 },
@@ -117,27 +131,19 @@
 
     const EMOJIS = ['❤️', '🙏', '✨', '😭', '🔥'];
 
-    function getNowTime() {
-      return new Date().toLocaleTimeString('zh-TW', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-      });
-    }
-
-    function readJSON(key, fallback) {
+    function readJSON(key, fallbackFn) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch { return fallback; }
+        return raw ? JSON.parse(raw) : fallbackFn();
+      } catch { return fallbackFn(); }
     }
 
     function App() {
       const [activeTab, setActiveTab] = useState('chat');
       const [activeSender, setActiveSender] = useState('daily');
-      const [messages, setMessages] = useState(() => readJSON(MSG_KEY, INITIAL_MESSAGES));
-      const [progress, setProgress] = useState(() => readJSON(PROG_KEY, {}));
-      const [notes, setNotes] = useState(() => readJSON(NOTE_KEY, []));
+      const [messages, setMessages] = useState(() => readJSON(MSG_KEY, createInitialMessages));
+      const [progress, setProgress] = useState(() => readJSON(PROG_KEY, () => ({})));
+      const [notes, setNotes] = useState(() => readJSON(NOTE_KEY, () => []));
       const [reactions, setReactions] = useState({});
       const [inputText, setInputText] = useState('');
       const [isTyping, setIsTyping] = useState(false);
