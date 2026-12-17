@@ -2,11 +2,13 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="神的話語" />
-  <meta name="theme-color" content="#FFFBF2" />
+  <meta name="theme-color" content="#FFD166" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23FFD166'/%3E%3Ccircle cx='256' cy='256' r='165' fill='%23FFFBF2' stroke='%23292524' stroke-width='20'/%3E%3Cpath d='M256 140v232M180 220h152' stroke='%23FF7A59' stroke-width='36' stroke-linecap='round'/%3E%3Ccircle cx='355' cy='155' r='22' fill='%233B9EFF' stroke='%23292524' stroke-width='10'/%3E%3C/svg%3E" />
   <title>神的話語 WordChat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
@@ -53,18 +55,28 @@
       spirit: { id: 'spirit', name: '聖靈', badge: '加油！', color: '#2AC993', bubble: 'bg-[#E3FBF2] text-stone-800 border-2 border-[#A6EED4]', emoji: '🌿' },
     };
 
-    function createInitialMessages() {
+    function createSingleRoomInitial(roomId) {
       const nowStr = getNowTime();
       const hour = new Date().getHours();
       const greeting = hour < 12 ? '早安！' : hour < 18 ? '午安！' : '晚安！';
-      return {
+      const map = {
         daily: [
-          { id: 1, sender: 'father', time: nowStr, ref: '詩篇 23:1-2（現代中文譯本2019）', texts: [`${greeting}今天也要記得喔：`, '上主是我的牧者，我一無缺乏。', '祂讓我躺臥在青草地上，領我到安靜的水邊。'] },
-          { id: 2, sender: 'jesus', time: nowStr, ref: '馬太福音 11:28（現代中文譯本2019）', texts: ['如果今天覺得有點累、有點忙，', '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。'] },
+          { id: Date.now(), sender: 'father', time: nowStr, ref: '詩篇 23:1-2（現代中文譯本2019）', texts: [`${greeting}今天也要記得喔：`, '上主是我的牧者，我一無缺乏。', '祂讓我躺臥在青草地上，領我到安靜的水邊。'] },
+          { id: Date.now() + 1, sender: 'jesus', time: nowStr, ref: '馬太福音 11:28（現代中文譯本2019）', texts: ['如果今天覺得有點累、有點忙，', '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。'] },
         ],
-        father: [{ id: 10, sender: 'father', time: nowStr, ref: '以賽亞書 41:10（現代中文譯本2019）', texts: ['不要害怕，因為我與你同在；', '不要驚惶，因為我是你的上帝。', '我必堅固你，幫助你，用我得勝的右手扶持你。'] }],
-        jesus: [{ id: 20, sender: 'jesus', time: nowStr, ref: '約翰福音 14:27（現代中文譯本2019）', texts: ['我把平安留給你們，我將自己的平安賜給你們。', '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。'] }],
-        spirit: [{ id: 30, sender: 'spirit', time: nowStr, ref: '加拉太書 5:22-23（現代中文譯本2019）', texts: ['今天我會在你心裡結出這些果子：', '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。', '放心去過今天，我一直在你身邊。'] }],
+        father: [{ id: Date.now(), sender: 'father', time: nowStr, ref: '以賽亞書 41:10（現代中文譯本2019）', texts: ['不要害怕，因為我與你同在；', '不要驚惶，因為我是你的上帝。', '我必堅固你，幫助你，用我得勝的右手扶持你。'] }],
+        jesus: [{ id: Date.now(), sender: 'jesus', time: nowStr, ref: '約翰福音 14:27（現代中文譯本2019）', texts: ['我把平安留給你們，我將自己的平安賜給你們。', '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。'] }],
+        spirit: [{ id: Date.now(), sender: 'spirit', time: nowStr, ref: '加拉太書 5:22-23（現代中文譯本2019）', texts: ['今天我會在你心裡結出這些果子：', '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。', '放心去過今天，我一直在你身邊。'] }],
+      };
+      return map[roomId] || map.daily;
+    }
+
+    function createInitialMessages() {
+      return {
+        daily: createSingleRoomInitial('daily'),
+        father: createSingleRoomInitial('father'),
+        jesus: createSingleRoomInitial('jesus'),
+        spirit: createSingleRoomInitial('spirit'),
       };
     }
 
@@ -118,15 +130,59 @@
         { ref: '詩篇 34:18（現代中文譯本2019）', texts: ['想哭就哭出來吧，我陪著你。', '上主親近傷心的人，拯救絕望的人。'] },
         { ref: '詩篇 147:3（現代中文譯本2019）', texts: ['祂醫治傷心的人，包紮他們的傷口。'] },
       ]},
+      { category: 'angry', keywords: ['生氣', '氣死', '討厭', '怒', '不爽', '火大', '不公平'], responses: [
+        { ref: '雅各書 1:19（現代中文譯本2019）', texts: ['我聽見你的委屈與生氣了，先停下來喝口水、緩一緩。', '你們每一個人都要快快地聽，慢慢地說，慢慢地動怒。'] },
+        { ref: '以弗所書 4:26-27（現代中文譯本2019）', texts: ['情緒需要出口，但別讓它傷到你自己喔。', '即使生氣，也不要犯罪；不可含怒到日落。'] },
+      ]},
+      { category: 'lost', keywords: ['迷惘', '方向', '選擇', '決定', '不知道怎麼', '困惑', '路口'], responses: [
+        { ref: '詩篇 119:105（現代中文譯本2019）', texts: ['不需要一次看清楚整條路，只要照亮眼前這一步就好。', '祢的話是我腳前的燈，是我路上的光。'] },
+        { ref: '雅各書 1:5（現代中文譯本2019）', texts: ['你們當中如果有人缺乏智慧，應該向上帝祈求；上帝會慷慨地賜給每一個人，絕不責怪。'] },
+      ]},
+      { category: 'relation', keywords: ['人際', '朋友', '吵架', '家人', '感情', '同事', '誤會', '相處', '愛'], responses: [
+        { ref: '歌羅西書 3:13-14（現代中文譯本2019）', texts: ['跟人相處有時候真的很不容易，但我知道你的心意。', '要彼此包容，彼此饒恕。在一切之上，還要加上愛心，因為愛使大家完全團結起來。'] },
+        { ref: '羅馬書 12:18（現代中文譯本2019）', texts: ['只要做得到，就要盡力跟大家和睦相處。'] },
+      ]},
+      { category: 'work', keywords: ['工作', '課業', '考試', '面試', '報告', '老闆', '學校', '成績', '職場'], responses: [
+        { ref: '歌羅西書 3:23（現代中文譯本2019）', texts: ['今天在崗位上或書桌前，我都陪著你喔！', '無論做什麼，都要全心全力去做，像是為主做的，不是為人做的。'] },
+        { ref: '約書亞記 1:9（現代中文譯本2019）', texts: ['你要勇敢堅強！不要害怕，也不要沮喪，因為你無論到哪裡去，我——上主你的上帝——都與你同在。'] },
+      ]},
+      { category: 'prayer', keywords: ['禱告', '代求', '求祢', '醫治', '保護', '幫助', '祝福'], responses: [
+        { ref: '馬太福音 7:7（現代中文譯本2019）', texts: ['我都聽見你的禱告與代求了，放心交在我手中。', '祈求，就給你們；尋找，就找到；敲門，就為你們開門。'] },
+        { ref: '約翰一書 5:14（現代中文譯本2019）', texts: ['只要我們照著祂的旨意祈求，祂一定聽我們，這就是我們對祂所有的信心。'] },
+      ]},
       { category: 'thankful', keywords: ['感謝', '謝謝', '開心', '高興', '平安', '阿們', '讚美', '恩典'], responses: [
         { ref: '帖撒羅尼迦前書 5:16-18（現代中文譯本2019）', texts: ['要常常喜樂，不斷地禱告，凡事感謝。'] },
         { ref: '詩篇 118:24（現代中文譯本2019）', texts: ['這是上主創造的日子；我們要在這一天歡喜快樂！'] },
       ]},
     ];
 
+    const BLESSINGS = {
+      morning: [
+        { ref: '耶利米哀歌 3:22-23（現代中文譯本2019）', texts: ['早安！昨晚睡得好嗎？', '上主慈愛不斷，祂的憐憫永不止息；每早晨都是新的。祢的信實多麼廣大！'] },
+        { ref: '詩篇 143:8（現代中文譯本2019）', texts: ['新的一天交給我吧！', '求祢讓我早晨聽見祢慈愛的聲音，因為我信賴祢。'] },
+        { ref: '詩篇 90:14（現代中文譯本2019）', texts: ['早安祝福你：', '求祢每早晨以祢的慈愛充滿我們，使我們一生歡呼喜樂。'] },
+      ],
+      night: [
+        { ref: '詩篇 4:8（現代中文譯本2019）', texts: ['辛苦了一整天，晚安喔。', '我躺下就能安然睡覺，因為上主啊，只有祢使我安居無憂。'] },
+        { ref: '詩篇 121:3-4（現代中文譯本2019）', texts: ['今晚放心去睡，我會一直守著你。', '保護你的不會打盹；保護以色列的，既不打盹，也不睡覺。'] },
+        { ref: '馬太福音 11:28（現代中文譯本2019）', texts: ['把今天的掛慮先放在我腳前吧，晚安。', '到我這裡來吧，我要使你們得到安息。'] },
+      ],
+    };
+
     const FALLBACK = [
       { ref: '耶利米書 29:11（現代中文譯本2019）', texts: ['謝謝你願意跟我分享這些心裡話。', '只有我知道我為你們所定的計劃；這計劃是要賜福給你們，不是要降災給你們。'] },
       { ref: '約翰福音 15:9（現代中文譯本2019）', texts: ['正如天父愛我，我也愛你們；你們要常常留在我的愛裡。'] },
+    ];
+
+    const QUICK_CHIPS = [
+      { label: '😴 好累', text: '我今天好累，壓力有點大' },
+      { label: '😰 焦慮', text: '心裡有點擔心與焦慮' },
+      { label: '😡 生氣', text: '今天遇到讓我很生氣的事' },
+      { label: '🧭 迷惘', text: '我現在有點迷惘，不知道怎麼選' },
+      { label: '💬 人際', text: '最近在人際相處上有點煩惱' },
+      { label: '💼 工作/課業', text: '工作或課業好忙，求祢幫我' },
+      { label: '🙏 禱告代求', text: '我想為家人和自己禱告代求' },
+      { label: '🥰 感謝', text: '阿們！謝謝祢今天的恩典' },
     ];
 
     const EMOJIS = ['❤️', '🙏', '✨', '😭', '🔥'];
@@ -154,14 +210,23 @@
       const [noteChapter, setNoteChapter] = useState('1');
       const [noteVerse, setNoteVerse] = useState('');
       const [noteContent, setNoteContent] = useState('');
+
+      const [showMenu, setShowMenu] = useState(false);
       const [showInstallTip, setShowInstallTip] = useState(false);
+      const [toast, setToast] = useState('');
 
       const usedRef = useRef({});
       const endRef = useRef(null);
+      const fileInputRef = useRef(null);
 
       useEffect(() => { localStorage.setItem(MSG_KEY, JSON.stringify(messages)); endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, isTyping, activeSender]);
       useEffect(() => { localStorage.setItem(PROG_KEY, JSON.stringify(progress)); }, [progress]);
       useEffect(() => { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); }, [notes]);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(''), 2200);
+      };
 
       const pickReply = (text) => {
         const matched = REPLY_BANK.find((g) => g.keywords.some((k) => text.includes(k)));
@@ -192,6 +257,81 @@
         }, 650);
       };
 
+      const sendRandomBlessing = (type) => {
+        if (isTyping) return;
+        const pool = BLESSINGS[type];
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const responder = activeSender === 'daily' ? (type === 'morning' ? 'father' : 'spirit') : activeSender;
+        setMessages((p) => ({
+          ...p,
+          [activeSender]: [...(p[activeSender] || []), { id: Date.now(), sender: responder, time: getNowTime(), ref: picked.ref, texts: picked.texts }],
+        }));
+      };
+
+      const saveMsgToNote = (msg) => {
+        const item = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('zh-TW'),
+          ref: msg.ref || `${SENDERS[msg.sender]?.name || '神的話語'} 的提醒`,
+          content: msg.texts.join('\n'),
+        };
+        setNotes((prev) => [item, ...prev]);
+        showToast('📌 已存進亮光筆記！');
+      };
+
+      const resetCurrentRoom = () => {
+        if (!confirm(`確定要清空「${SENDERS[activeSender].name}」的對話紀錄嗎？（不會影響亮光筆記與讀經進度）`)) return;
+        setMessages((prev) => ({
+          ...prev,
+          [activeSender]: createSingleRoomInitial(activeSender),
+        }));
+        setShowMenu(false);
+        showToast('已重置目前聊天室');
+      };
+
+      const exportJSON = () => {
+        const data = { version: 1, exportedAt: new Date().toISOString(), messages, progress, notes };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wordchat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出備份檔！');
+      };
+
+      const copyAllNotes = async () => {
+        if (notes.length === 0) return showToast('目前還沒有筆記可以複製喔');
+        const text = notes.map((n) => `【${n.ref}】(${n.date})\n${n.content}`).join('\n\n---\n\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製全部亮光筆記！');
+        } catch {
+          showToast('複製失敗，請改用匯出 JSON');
+        }
+      };
+
+      const handleImport = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.messages) setMessages(parsed.messages);
+            if (parsed.progress) setProgress(parsed.progress);
+            if (parsed.notes) setNotes(parsed.notes);
+            setShowMenu(false);
+            showToast('資料已成功還原！');
+          } catch {
+            showToast('檔案格式錯誤，無法還原');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
       const updateProgress = (bookName, total, delta) => {
         setProgress((prev) => {
           const cur = prev[bookName] || 0;
@@ -212,6 +352,7 @@
         setNotes((prev) => [item, ...prev]);
         setNoteVerse('');
         setNoteContent('');
+        showToast('已儲存亮光筆記！');
       };
 
       const totalChapters = BIBLE_66.reduce((s, b) => s + b.total, 0);
@@ -223,14 +364,23 @@
       );
 
       return (
-        <div className="max-w-md mx-auto min-h-screen flex flex-col relative pb-36">
+        <div className="max-w-md mx-auto min-h-screen flex flex-col relative pb-44">
+          {toast && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-800 text-white text-xs font-black shadow-lg">
+              {toast}
+            </div>
+          )}
+
           <header className="sticky top-0 z-20 bg-[#FFFBF2]/90 backdrop-blur-md px-4 pt-4 pb-3 border-b-2 border-[#F0E2C8]">
             <div className="flex items-center justify-between mb-2">
               <div>
                 <h1 className="text-xl font-black text-stone-800">神的話語 <span className="text-sm font-bold text-[#FF7A59]">WordChat</span></h1>
                 <p className="text-[11px] font-medium text-stone-500">現代中文譯本 2019 · 繁體版</p>
               </div>
-              <button onClick={() => setShowInstallTip(true)} className="px-3 py-1.5 rounded-full bg-stone-800 text-white text-xs font-bold">+ 加到桌面</button>
+              <div className="flex items-center gap-1.5">
+                <button onClick={() => setShowInstallTip(true)} className="px-2.5 py-1.5 rounded-full bg-[#FFD166] text-stone-900 text-xs font-black">+ 桌面</button>
+                <button onClick={() => setShowMenu(true)} className="px-2.5 py-1.5 rounded-full bg-stone-800 text-white text-xs font-bold">⋯ 設定</button>
+              </div>
             </div>
             {activeTab === 'chat' && (
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 pt-1">
@@ -262,7 +412,10 @@
                         <div className="flex items-center gap-2"><span className="text-xs font-black">{s.name}</span><span className="text-[10px] text-stone-400">{msg.time}</span></div>
                         {msg.texts.map((t, i) => <div key={i} className={`inline-block max-w-[92%] px-4 py-2.5 rounded-3xl rounded-tl-md text-[15px] ${s.bubble}`}>{t}</div>)}
                         {msg.ref && <div className="text-[11px] font-bold text-stone-500">📖 {msg.ref}</div>}
-                        <div className="flex gap-1">{EMOJIS.map((e) => <button key={e} onClick={() => setReactions((p) => ({ ...p, [msg.id]: p[msg.id] === e ? null : e }))} className={`px-2 py-0.5 rounded-full text-xs border ${reactions[msg.id] === e ? 'bg-white border-stone-800 scale-110' : 'bg-white/70 border-[#EADBC0]'}`}>{e}</button>)}</div>
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          {EMOJIS.map((e) => <button key={e} onClick={() => setReactions((p) => ({ ...p, [msg.id]: p[msg.id] === e ? null : e }))} className={`px-2 py-0.5 rounded-full text-xs border ${reactions[msg.id] === e ? 'bg-white border-stone-800 scale-110' : 'bg-white/70 border-[#EADBC0]'}`}>{e}</button>)}
+                          <button onClick={() => saveMsgToNote(msg)} className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-white border border-[#FF7A59] text-[#FF7A59] active:scale-95 transition">📌 存進亮光</button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -350,7 +503,14 @@
           </main>
 
           {activeTab === 'chat' && (
-            <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-2">
+            <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-2 space-y-2 bg-gradient-to-t from-[#FFFBF2] via-[#FFFBF2]/95 to-transparent pt-2">
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button onClick={() => sendRandomBlessing('morning')} className="shrink-0 px-3 py-1 rounded-full bg-[#FFF3CC] border border-[#FFD166] text-[11px] font-black text-stone-800">☀️ 早安祝福</button>
+                <button onClick={() => sendRandomBlessing('night')} className="shrink-0 px-3 py-1 rounded-full bg-[#E6F3FF] border border-[#3B9EFF] text-[11px] font-black text-stone-800">🌙 晚安祝福</button>
+                {QUICK_CHIPS.map((c) => (
+                  <button key={c.label} onClick={() => handleSend(c.text)} className="shrink-0 px-3 py-1 rounded-full bg-white border border-[#EADBC0] text-[11px] font-bold text-stone-700">{c.label}</button>
+                ))}
+              </div>
               <form onSubmit={(e) => { e.preventDefault(); handleSend(inputText); }} className="flex items-center gap-2 bg-white border-2 border-stone-800 rounded-full p-1.5 pl-4 shadow-md">
                 <input value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="跟我說說你今天過得如何..." className="flex-1 bg-transparent text-sm outline-none" />
                 <button type="submit" className="px-4 py-1.5 rounded-full bg-[#FF7A59] text-white text-xs font-black">傳送</button>
@@ -366,12 +526,26 @@
             </div>
           </nav>
 
+          {showMenu && (
+            <div onClick={() => setShowMenu(false)} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6">
+              <div onClick={(e) => e.stopPropagation()} className="bg-[#FFFBF2] border-2 border-stone-800 rounded-3xl p-5 max-w-xs w-full space-y-2.5">
+                <h3 className="text-lg font-black mb-1">設定與資料備份</h3>
+                <button onClick={resetCurrentRoom} className="w-full py-2.5 rounded-2xl bg-[#FFECE6] border border-[#FFC4B2] text-[#D94E2A] text-xs font-black">🧹 清空「{SENDERS[activeSender].name}」聊天室</button>
+                <button onClick={exportJSON} className="w-full py-2.5 rounded-2xl bg-white border-2 border-[#EADBC0] text-stone-800 text-xs font-black">💾 匯出完整備份 (JSON)</button>
+                <button onClick={copyAllNotes} className="w-full py-2.5 rounded-2xl bg-white border-2 border-[#EADBC0] text-stone-800 text-xs font-black">📋 複製全部亮光筆記</button>
+                <button onClick={() => fileInputRef.current?.click()} className="w-full py-2.5 rounded-2xl bg-[#E3FBF2] border border-[#2AC993] text-stone-800 text-xs font-black">📥 匯入還原備份</button>
+                <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={handleImport} className="hidden" />
+                <button onClick={() => setShowMenu(false)} className="w-full py-2 rounded-full bg-stone-800 text-white text-xs font-black mt-1">關閉</button>
+              </div>
+            </div>
+          )}
+
           {showInstallTip && (
             <div onClick={() => setShowInstallTip(false)} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6">
               <div onClick={(e) => e.stopPropagation()} className="bg-[#FFFBF2] border-2 border-stone-800 rounded-3xl p-6 max-w-xs w-full space-y-3">
                 <h3 className="text-lg font-black">加到手機桌面 📱</h3>
-                <p className="text-sm text-stone-600"><strong>iPhone (Safari)：</strong>點「分享」→「加入主畫面」。</p>
-                <p className="text-sm text-stone-600"><strong>Android (Chrome)：</strong>點右上「三個點」→「加到主畫面」。</p>
+                <p className="text-sm text-stone-600"><strong>iPhone (Safari)：</strong>點「分享」→「加入主畫面」，就會出現可愛貼紙風圖示與全螢幕模式！</p>
+                <p className="text-sm text-stone-600"><strong>Android (Chrome)：</strong>點右上「三個點」→「安裝應用程式」或「加到主畫面」。</p>
                 <button onClick={() => setShowInstallTip(false)} className="w-full py-2.5 rounded-full bg-stone-800 text-white text-sm font-black">我知道了！</button>
               </div>
             </div>
