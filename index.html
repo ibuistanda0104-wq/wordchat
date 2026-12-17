@@ -24,10 +24,29 @@
   </style>
 </head>
 <body class="text-stone-800 antialiased">
-  <div id="root"></div>
+  <div id="root">
+    <div style="padding:24px;text-align:center;color:#78716c;font-size:14px;">
+      正在載入「神的話語 WordChat」...<br/>
+      如果停留太久，請檢查網路連線或重新整理頁面。
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (event) {
+      var root = document.getElementById('root');
+      if (root && !root.dataset.mounted) {
+        root.innerHTML =
+          '<div style="margin:24px;padding:16px;border-radius:16px;background:#fff;border:2px solid #f0e2c8;color:#292524;font-size:13px;line-height:1.6;">' +
+          '<strong>頁面載入發生錯誤：</strong><br/>' +
+          (event.message || '未知錯誤') +
+          '</div>';
+      }
+    });
+  </script>
 
   <script type="text/babel">
     const { useState, useRef, useEffect } = React;
+    const STORAGE_KEY = 'wordchat_messages_v1';
 
     const SENDERS = {
       daily: {
@@ -84,7 +103,6 @@
       ],
     };
 
-    // 智慧情境回覆庫（關鍵字配對 + 不重複輪播）
     const REPLY_BANK = [
       {
         category: 'tired',
@@ -227,10 +245,21 @@
 
     const EMOJIS = ['❤️', '🙏', '✨', '😭', '🔥'];
 
+    function loadSavedMessages() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return INITIAL_MESSAGES;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : INITIAL_MESSAGES;
+      } catch (e) {
+        return INITIAL_MESSAGES;
+      }
+    }
+
     function App() {
       const [activeTab, setActiveTab] = useState('chat');
       const [activeSender, setActiveSender] = useState('daily');
-      const [messages, setMessages] = useState(INITIAL_MESSAGES);
+      const [messages, setMessages] = useState(loadSavedMessages);
       const [reactions, setReactions] = useState({});
       const [inputText, setInputText] = useState('');
       const [isTyping, setIsTyping] = useState(false);
@@ -239,6 +268,9 @@
       const endRef = useRef(null);
 
       useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+        } catch (e) {}
         endRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, [messages, isTyping, activeSender]);
 
@@ -301,7 +333,6 @@
 
       return (
         <div className="max-w-md mx-auto min-h-screen flex flex-col relative pb-36">
-          {/* Header */}
           <header className="sticky top-0 z-20 bg-[#FFFBF2]/90 backdrop-blur-md px-4 pt-4 pb-3 border-b-2 border-[#F0E2C8]">
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -357,7 +388,6 @@
             )}
           </header>
 
-          {/* Main Content */}
           <main className="flex-1 px-4 py-4 space-y-4 overflow-y-auto">
             {activeTab === 'chat' ? (
               <>
@@ -429,7 +459,6 @@
                   </div>
                 )}
 
-                {/* Quick replies */}
                 <div className="pt-2 space-y-2">
                   <p className="text-[11px] font-bold text-stone-400 text-center">說出你的心情，或點選快速回應 ✨</p>
                   <div className="flex flex-wrap gap-2 justify-center">
@@ -438,3 +467,127 @@
                         key={r}
                         onClick={() => handleSend(r)}
                         className="px-3.5 py-1.5 rounded-full bg-white border-2 border-[#EADBC0] text-xs font-bold text-stone-700 shadow-sm active:scale-95 transition hover:border-stone-400"
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div ref={endRef} />
+              </>
+            ) : (
+              <div className="space-y-3">
+                <h2 className="text-lg font-black text-stone-800">整本聖經閱讀進度</h2>
+                {BIBLE_BOOKS.map((book) => {
+                  const pct = Math.round((book.done / book.total) * 100);
+                  return (
+                    <div
+                      key={book.name}
+                      className="p-4 rounded-3xl bg-white border-2 border-[#F0E2C8] shadow-sm flex items-center justify-between"
+                    >
+                      <div className="flex-1 pr-4">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="text-xs font-black px-2 py-0.5 rounded-full bg-[#FFF3CC] text-stone-700">
+                            {book.test}
+                          </span>
+                          <span className="font-black text-stone-800">{book.name}</span>
+                        </div>
+                        <div className="w-full h-2.5 bg-[#F5ECDA] rounded-full overflow-hidden">
+                          <div className="h-full bg-[#FF7A59] rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-black text-[#FF7A59]">{pct}%</div>
+                        <div className="text-[10px] font-bold text-stone-400">{book.done}/{book.total} 章</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+
+          {activeTab === 'chat' && (
+            <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-2">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend(inputText);
+                }}
+                className="flex items-center gap-2 bg-white border-2 border-stone-800 rounded-full p-1.5 pl-4 shadow-md"
+              >
+                <input
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="跟我說說你今天過得如何..."
+                  className="flex-1 bg-transparent text-sm outline-none font-medium"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-full bg-[#FF7A59] text-white text-xs font-black active:scale-95 transition"
+                >
+                  傳送
+                </button>
+              </form>
+            </div>
+          )}
+
+          <nav className="fixed bottom-3 left-0 right-0 max-w-md mx-auto px-6 z-20">
+            <div className="bg-white/95 backdrop-blur-md border-2 border-[#EADBC0] rounded-full p-1.5 flex items-center justify-around shadow-lg">
+              <button
+                onClick={() => setActiveTab('chat')}
+                className={`flex-1 py-2 rounded-full text-xs font-black transition ${
+                  activeTab === 'chat' ? 'bg-[#FFD166] text-stone-900 shadow-sm' : 'text-stone-500'
+                }`}
+              >
+                💬 今日對話
+              </button>
+              <button
+                onClick={() => setActiveTab('bible')}
+                className={`flex-1 py-2 rounded-full text-xs font-black transition ${
+                  activeTab === 'bible' ? 'bg-[#3B9EFF] text-white shadow-sm' : 'text-stone-500'
+                }`}
+              >
+                📖 讀經進度
+              </button>
+            </div>
+          </nav>
+
+          {showInstallTip && (
+            <div
+              onClick={() => setShowInstallTip(false)}
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-6"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-[#FFFBF2] border-2 border-stone-800 rounded-3xl p-6 max-w-xs w-full shadow-xl space-y-3"
+              >
+                <h3 className="text-lg font-black text-stone-800">加到手機桌面 📱</h3>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  <strong>iPhone (Safari)：</strong><br />
+                  點下方「分享」圖示 → 選擇「加入主畫面」。
+                </p>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  <strong>Android (Chrome)：</strong><br />
+                  點右上角「三個點」→ 選擇「加到主畫面」或「安裝應用程式」。
+                </p>
+                <button
+                  onClick={() => setShowInstallTip(false)}
+                  className="w-full py-2.5 rounded-full bg-stone-800 text-white text-sm font-black active:scale-95 transition"
+                >
+                  我知道了！
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const rootEl = document.getElementById('root');
+    rootEl.dataset.mounted = '1';
+    const root = ReactDOM.createRoot(rootEl);
+    root.render(<App />);
+  </script>
+</body>
+</html>
