@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="神的話語" />
+  <meta name="theme-color" content="#FFFBF2" />
+  <title>神的話語 WordChat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      background-color: #FFFBF2;
+      background-image: radial-gradient(#F0E2C8 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-stone-800 antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const SENDERS = {
+      daily: {
+        id: 'daily',
+        name: '今日靈糧',
+        badge: '早安！',
+        color: '#FFD166',
+        bubble: 'bg-[#FFF3CC] text-stone-800 border-2 border-[#FFE082]',
+        pill: 'bg-[#FFD166] text-stone-900',
+        emoji: '☀️',
+      },
+      father: {
+        id: 'father',
+        name: '天父',
+        badge: '愛你唷',
+        color: '#FF7A59',
+        bubble: 'bg-[#FFECE6] text-stone-800 border-2 border-[#FFC4B2]',
+        pill: 'bg-[#FF7A59] text-white',
+        emoji: '🫶',
+      },
+      jesus: {
+        id: 'jesus',
+        name: '耶穌',
+        badge: '陪著你',
+        color: '#3B9EFF',
+        bubble: 'bg-[#E6F3FF] text-stone-800 border-2 border-[#B3DAFF]',
+        pill: 'bg-[#3B9EFF] text-white',
+        emoji: '💙',
+      },
+      spirit: {
+        id: 'spirit',
+        name: '聖靈',
+        badge: '加油！',
+        color: '#2AC993',
+        bubble: 'bg-[#E3FBF2] text-stone-800 border-2 border-[#A6EED4]',
+        pill: 'bg-[#2AC993] text-white',
+        emoji: '🌿',
+      },
+    };
+
+    const INITIAL_MESSAGES = {
+      daily: [
+        {
+          id: 1,
+          sender: 'father',
+          time: '上午 07:30',
+          ref: '詩篇 23:1-2（現代中文譯本2019）',
+          texts: [
+            '早安！今天也要記得喔：',
+            '上主是我的牧者，我一無缺乏。',
+            '祂讓我躺臥在青草地上，領我到安靜的水邊。',
+          ],
+        },
+        {
+          id: 2,
+          sender: 'jesus',
+          time: '上午 07:31',
+          ref: '馬太福音 11:28（現代中文譯本2019）',
+          texts: [
+            '如果今天覺得有點累、有點忙，',
+            '所有背負重擔、勞苦的人哪，到我這裡來吧，我要使你們得到安息。',
+          ],
+        },
+      ],
+      father: [
+        {
+          id: 10,
+          sender: 'father',
+          time: '上午 07:30',
+          ref: '以賽亞書 41:10（現代中文譯本2019）',
+          texts: [
+            '不要害怕，因為我與你同在；',
+            '不要驚惶，因為我是你的上帝。',
+            '我必堅固你，幫助你，用我得勝的右手扶持你。',
+          ],
+        },
+      ],
+      jesus: [
+        {
+          id: 20,
+          sender: 'jesus',
+          time: '上午 07:30',
+          ref: '約翰福音 14:27（現代中文譯本2019）',
+          texts: [
+            '我把平安留給你們，我將自己的平安賜給你們。',
+            '我給你們的平安不像世界所給的。你們心裡不要憂愁，也不要害怕。',
+          ],
+        },
+      ],
+      spirit: [
+        {
+          id: 30,
+          sender: 'spirit',
+          time: '上午 07:30',
+          ref: '加拉太書 5:22-23（現代中文譯本2019）',
+          texts: [
+            '今天我會在你心裡結出這些果子：',
+            '仁愛、喜樂、和平、忍耐、仁慈、良善、忠信、溫柔、節制。',
+            '放心去過今天，我一直在你身邊。',
+          ],
+        },
+      ],
+    };
+
+    const REPLIES = [
+      '阿們！謝謝祢的應許',
+      '我今天有點累，想向祢傾訴',
+      '求祢賜給我今天的平安與智慧',
+    ];
+
+    const BIBLE_BOOKS = [
+      { name: '創世記', test: '舊約', done: 3, total: 50 },
+      { name: '詩篇', test: '舊約', done: 23, total: 150 },
+      { name: '箴言', test: '舊約', done: 5, total: 31 },
+      { name: '以賽亞書', test: '舊約', done: 2, total: 66 },
+      { name: '馬太福音', test: '新約', done: 11, total: 28 },
+      { name: '約翰福音', test: '新約', done: 14, total: 21 },
+      { name: '羅馬書', test: '新約', done: 8, total: 16 },
+      { name: '加拉太書', test: '新約', done: 5, total: 6 },
+    ];
+
+    const EMOJIS = ['❤️', '🙏', '✨', '😭', '🔥'];
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('chat');
+      const [activeSender, setActiveSender] = useState('daily');
+      const [messages, setMessages] = useState(INITIAL_MESSAGES);
+      const [reactions, setReactions] = useState({});
+      const [inputText, setInputText] = useState('');
+      const [showInstallTip, setShowInstallTip] = useState(false);
+
+      const handleSend = (text) => {
+        const clean = text.trim();
+        if (!clean) return;
+        const myMsg = {
+          id: Date.now(),
+          sender: 'me',
+          time: '剛剛',
+          texts: [clean],
+        };
+        const autoReply = {
+          id: Date.now() + 1,
+          sender: activeSender === 'daily' ? 'jesus' : activeSender,
+          time: '剛剛',
+          ref: '腓立比書 4:6-7（現代中文譯本2019）',
+          texts: [
+            '我都聽見你的禱告了喔。',
+            '你們要一無掛慮，凡事藉著禱告、祈求和感謝，把你們所要的告訴上帝；這樣，上帝所賜超過人所能理解的平安，必在基督耶穌裡守護你們的心思意念。',
+          ],
+        };
+        setMessages((prev) => ({
+          ...prev,
+          [activeSender]: [...(prev[activeSender] || []), myMsg, autoReply],
+        }));
+        setInputText('');
+      };
+
+      const toggleReaction = (msgId, emoji) => {
+        setReactions((prev) => ({
+          ...prev,
+          [msgId]: prev[msgId] === emoji ? null : emoji,
+        }));
+      };
+
+      const currentMsgs = messages[activeSender] || [];
+
+      return (
+        <div className="max-w-md mx-auto min-h-screen flex flex-col relative pb-24">
+          {/* Header */}
+          <header className="sticky top-0 z-20 bg-[#FFFBF2]/90 backdrop-blur-md px-4 pt-4 pb-3 border-b-2 border-[#F0E2C8]">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h1 className="text-xl font-black tracking-tight text-stone-800">
+                  神的話語 <span className="text-sm font-bold text-[#FF7A59]">WordChat</span>
+                </h1>
+                <p className="text-[11px] font-medium text-stone-500">現代中文譯本 2019 · 繁體版</p>
+              </div>
+              <button
+                onClick={() => setShowInstallTip(true)}
+                className="px-3 py-1.5 rounded-full bg-stone-800 text-white text-xs font-bold shadow-sm active:scale-95 transition"
+              >
+                + 加到桌面
+              </button>
+            </div>
+
+            {activeTab === 'chat' && (
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                {Object.values(SENDERS).map((s) => {
+                  const isActive = activeSender === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => setActiveSender(s.id)}
+                      className="flex flex-col items-center shrink-0 active:scale-95 transition"
+                    >
+                      <div className="relative">
+                        <div
+                          className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl border-[3px] shadow-sm transition ${
+                            isActive ? 'scale-105' : 'opacity-75'
+                          }`}
+                          style={{
+                            backgroundColor: s.color + '25',
+                            borderColor: isActive ? s.color : '#E7D8BE',
+                          }}
+                        >
+                          {s.emoji}
+                        </div>
+                        <span
+                          className="absolute -top-1 -right-2 px-1.5 py-0.5 rounded-full text-[9px] font-black shadow-sm border border-white"
+                          style={{ backgroundColor: s.color, color: s.id === 'daily' ? '#292524' : '#fff' }}
+                        >
+                          {s.badge}
+                        </span>
+                      </div>
+                      <span className={`text-xs mt-1.5 font-bold ${isActive ? 'text-stone-900' : 'text-stone-500'}`}>
+                        {s.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </header>
+
+          {/* Main Content */}
+          <main className="flex-1 px-4 py-4 space-y-4 overflow-y-auto">
+            {activeTab === 'chat' ? (
+              <>
+                {currentMsgs.map((msg) => {
+                  if (msg.sender === 'me') {
+                    return (
+                      <div key={msg.id} className="flex flex-col items-end">
+                        <div className="max-w-[82%] px-4 py-2.5 rounded-3xl rounded-br-md bg-stone-800 text-white text-[15px] leading-relaxed shadow-sm">
+                          {msg.texts[0]}
+                        </div>
+                        <span className="text-[10px] text-stone-400 mt-1 mr-1">{msg.time} · 已讀</span>
+                      </div>
+                    );
+                  }
+                  const s = SENDERS[msg.sender] || SENDERS.daily;
+                  return (
+                    <div key={msg.id} className="flex items-start gap-2.5">
+                      <div
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0 border-2 border-white shadow-sm mt-0.5"
+                        style={{ backgroundColor: s.color + '35' }}
+                      >
+                        {s.emoji}
+                      </div>
+                      <div className="flex-1 space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black text-stone-700">{s.name}</span>
+                          <span className="text-[10px] text-stone-400">{msg.time}</span>
+                        </div>
+                        {msg.texts.map((t, idx) => (
+                          <div
+                            key={idx}
+                            className={`inline-block max-w-[92%] px-4 py-2.5 rounded-3xl rounded-tl-md text-[15px] leading-relaxed shadow-sm ${s.bubble}`}
+                          >
+                            {t}
+                          </div>
+                        ))}
+                        {msg.ref && (
+                          <div className="text-[11px] font-bold text-stone-500 pl-1">
+                            📖 {msg.ref}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1 pt-0.5">
+                          {EMOJIS.map((e) => {
+                            const selected = reactions[msg.id] === e;
+                            return (
+                              <button
+                                key={e}
+                                onClick={() => toggleReaction(msg.id, e)}
+                                className={`px-2 py-0.5 rounded-full text-xs transition active:scale-90 border ${
+                                  selected
+                                    ? 'bg-white border-stone-800 shadow-sm scale-110'
+                                    : 'bg-white/70 border-[#EADBC0] opacity-80 hover:opacity-100'
+                                }`}
+                              >
+                                {e}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Quick replies */}
+                <div className="pt-2 space-y-2">
+                  <p className="text-[11px] font-bold text-stone-400 text-center">點選快速回應，繼續對話 ✨</p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {REPLIES.map((r) => (
+                      <button
+                        key={r}
+                        onClick={() => handleSend(r)}
+                        className="px-3.5 py-1.5 rounded-full bg-white border-2 border-[#EADBC0] text-xs font-bold text-stone-700 shadow-sm active:scale-95 transition hover:border-stone-400"
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="space-y-3">
+                <h2 className="text-lg font-black text-stone-800">整本聖經閱讀進度</h2>
+                {BIBLE_BOOKS.map((book) => {
+                  const pct = Math.round((book.done / book.total) * 100);
+                  return (
+                    <div
+                      key={book.name}
+                      className="p-4 rounded-3xl bg-white border-2 border-[#F0E2C8] shadow-sm flex items-center justify-between"
+                    >
+                      <div className="flex-1 pr-4">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="text-xs font-black px-2 py-0.5 rounded-full bg-[#FFF3CC] text-stone-700">
+                            {book.test}
+                          </span>
+                          <span className="font-black text-stone-800">{book.name}</span>
+                        </div>
+                        <div className="w-full h-2.5 bg-[#F5ECDA] rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-[#FF7A59] rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-sm font-black text-[#FF7A59]">{pct}%</div>
+                        <div className="text-[10px] font-bold text-stone-400">
+                          {book.done}/{book.total} 章
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+
+          {/* Chat Input Bar */}
+          {activeTab === 'chat' && (
+            <div className="fixed bottom-16 left-0 right-0 max-w-md mx-auto px-4 pb-2">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend(inputText);
+                }}
+                className="flex items-center gap-2 bg-white border-2 border-stone-800 rounded-full p-1.5 pl-4 shadow-md"
+              >
+                <input
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="寫下你的禱告或回應..."
+                  className="flex-1 bg-transparent text-sm outline-none font-medium"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-full bg-[#FF7A59] text-white text-xs font-black active:scale-95 transition"
+                >
+                  傳送
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* Bottom Pill Nav */}
+          <nav className="fixed bottom-3 left-0 right-0 max-w-md mx-auto px-6 z-20">
+            <div className="bg-white/95 backdrop-blur-md border-2 border-[#EADBC0] rounded-full p-1.5 flex items-center justify-around shadow-lg">
+              <button
+                onClick={() => setActiveTab('chat')}
+                className={`flex-1 py-2 rounded-full text-xs font-black transition ${
+                  activeTab === 'chat' ? 'bg-[#FFD166] text-stone-900 shadow-sm' : 'text-stone-500'
+                }`}
+              >
+                💬 今日對話
+              </button>
+              <button
+                onClick={() => setActiveTab('bible')}
+                className={`flex-1 py-2 rounded-full text-xs font-black transition ${
+                  activeTab === 'bible' ? 'bg-[#3B9EFF] text-white shadow-sm' : 'text-stone-500'
+                }`}
+              >
+                📖 讀經進度
+              </button>
+            </div>
+          </nav>
+
+          {/* Install Modal */}
+          {showInstallTip && (
+            <div
+              onClick={() => setShowInstallTip(false)}
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-6"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-[#FFFBF2] border-2 border-stone-800 rounded-3xl p-6 max-w-xs w-full shadow-xl space-y-3"
+              >
+                <h3 className="text-lg font-black text-stone-800">加到手機桌面 📱</h3>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  <strong>iPhone (Safari)：</strong><br />
+                  點下方「分享」圖示 → 選擇「加入主畫面」。
+                </p>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  <strong>Android (Chrome)：</strong><br />
+                  點右上角「三個點」→ 選擇「加到主畫面」或「安裝應用程式」。
+                </p>
+                <button
+                  onClick={() => setShowInstallTip(false)}
+                  className="w-full py-2.5 rounded-full bg-stone-800 text-white text-sm font-black active:scale-95 transition"
+                >
+                  我知道了！
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
